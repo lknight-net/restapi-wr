@@ -1,2 +1,4 @@
 /data
 /config/config.yaml
+.env
+.idea
