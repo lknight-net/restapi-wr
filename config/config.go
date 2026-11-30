@@ -36,6 +36,9 @@ type Config struct {
 	JWT struct {
 		Secret string `yaml:"secret"`
 	} `yaml:"jwt"`
+	SHA256 struct {
+		Salt string `yaml:"salt"`
+	} `yaml:"sha-256"`
 }
 
 func LoadConfig(path string) (*Config, error) {

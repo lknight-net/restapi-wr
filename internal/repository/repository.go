@@ -1,17 +1,18 @@
 package repository
 
 import (
-	"database/sql"
 	"log/slog"
 	"restapi-watermark-remove/internal/repository/user"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Repository struct {
 	UserRepository *user.User
 }
 
-func NewRepository(db *sql.DB, log *slog.Logger) *Repository {
+func NewRepository(pool *pgxpool.Pool, log *slog.Logger) *Repository {
 	return &Repository{
-		UserRepository: user.NewUserRepository(db, log),
+		UserRepository: user.NewUserRepository(pool, log),
 	}
 }

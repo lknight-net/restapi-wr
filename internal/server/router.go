@@ -9,7 +9,7 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func NewRouter(service service.Service, log *slog.Logger) http.Handler {
+func NewRouter(service *service.Service, log *slog.Logger) http.Handler {
 
 	controllers := controller.NewController(service, log)
 
@@ -19,5 +19,6 @@ func NewRouter(service service.Service, log *slog.Logger) http.Handler {
 		r.Post("/signup", controllers.AuthController.SignUp)
 
 	})
+
 	return rout
 }

@@ -1,15 +1,16 @@
 package user
 
 import (
-	"database/sql"
 	"log/slog"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type User struct {
-	db  *sql.DB
-	log *slog.Logger
+	pool *pgxpool.Pool
+	log  *slog.Logger
 }
 
-func NewUserRepository(db *sql.DB, log *slog.Logger) *User {
-	return &User{db: db, log: log}
+func NewUserRepository(pool *pgxpool.Pool, log *slog.Logger) *User {
+	return &User{pool: pool, log: log}
 }

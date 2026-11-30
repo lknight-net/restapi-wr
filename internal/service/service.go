@@ -10,8 +10,8 @@ type Service struct {
 	UserService *user.User
 }
 
-func NewService(repository repository.Repository, log *slog.Logger) *Service {
+func NewService(repository *repository.Repository, salt string, log *slog.Logger) *Service {
 	return &Service{
-		UserService: user.NewUserService(repository.UserRepository, log),
+		UserService: user.NewUserService(repository.UserRepository, salt, log),
 	}
 }

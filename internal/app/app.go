@@ -7,7 +7,9 @@ import (
 	"restapi-watermark-remove/config"
 	"restapi-watermark-remove/internal/database"
 	"restapi-watermark-remove/internal/logger"
+	"restapi-watermark-remove/internal/repository"
 	"restapi-watermark-remove/internal/server"
+	"restapi-watermark-remove/internal/service"
 	"syscall"
 	"time"
 )
@@ -44,7 +46,10 @@ func Run(cfg *config.Config) error {
 
 	defer db.Close()
 
-	rout := server.NewRouter()
+	repos := repository.NewRepository(db.Pool, customLog)
+	srvc := service.NewService(repos, cfg.SHA256.Salt, customLog)
+
+	rout := server.NewRouter(srvc, customLog)
 	httpServer := server.NewServer(cfg.Http.Port, rout)
 	httpServer.SetIdleTimeout(cfg.Http.IdleTimeout)
 	httpServer.SetReadTimeout(cfg.Http.ReadTimeout)
