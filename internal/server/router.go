@@ -1,7 +1,6 @@
 package server
 
 import (
-	"log"
 	"log/slog"
 	"net/http"
 	"restapi-watermark-remove/internal/controller"
@@ -17,7 +16,7 @@ func NewRouter(service service.Service, log *slog.Logger) http.Handler {
 	rout := chi.NewRouter()
 
 	rout.Route("/auth", func(r chi.Router) {
-		rout.Post("/signup", controllers.AuthController.SignUp)
+		r.Post("/signup", controllers.AuthController.SignUp)
 
 	})
 	return rout

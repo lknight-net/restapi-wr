@@ -14,7 +14,7 @@ type Postgresql struct {
 }
 
 const (
-	defaultMaxConns = 5
+	defaultMaxConns        = 5
 	defaultMaxConnLifeTime = 5 * time.Minute
 )
 
@@ -61,7 +61,7 @@ func (p *Postgresql) Run(ctx context.Context) (*Postgresql, error) {
 	}
 	p.Pool = pool
 
-	if p.Pool.Ping(ctx) != nil {
+	if err := p.Pool.Ping(ctx); err != nil {
 		p.Pool.Close()
 		return nil, fmt.Errorf("ping pool: %w", err)
 	}
