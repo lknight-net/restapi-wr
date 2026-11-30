@@ -1,0 +1,72 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"os/signal"
+	"restapi-watermark-remove/config"
+	"restapi-watermark-remove/internal/database"
+	"restapi-watermark-remove/internal/server"
+	"syscall"
+	"time"
+)
+
+func Run(cfg *config.Config) error {
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		syscall.SIGINT,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
+	db, err := database.ParseConfig(cfg.Database.User, cfg.Database.Password, cfg.Database.Host, cfg.Database.Port, cfg.Database.DatabaseName)
+	if err != nil {
+		return fmt.Errorf("error parsing database config: %s", err)
+	}
+
+	db.SetMaxConns(cfg.Database.MaxConns)
+	db.SetMaxIdleTime(cfg.Database.MaxIdleConns)
+	db.SetMaxLifeTime(cfg.Database.MaxLifeTime)
+	db.SetMinConns(cfg.Database.MinConns)
+
+	db, err = db.Run(ctx)
+	if err != nil {
+		return fmt.Errorf("error run database: %s", err)
+	}
+
+	defer db.Close()
+
+	rout := server.NewRouter()
+	httpServer := server.NewServer(cfg.Http.Port, rout)
+	httpServer.SetIdleTimeout(cfg.Http.IdleTimeout)
+	httpServer.SetReadTimeout(cfg.Http.ReadTimeout)
+	httpServer.SetWriteTimeout(cfg.Http.WriteTimeout)
+
+	serverErr := make(chan error, 1)
+
+	go func() {
+		serverErr <- httpServer.Run()
+	}()
+
+	select {
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			10*time.Second,
+		)
+		defer cancel()
+
+		if err := httpServer.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("shutdown http server: %w", err)
+		}
+
+		return nil
+
+	case err := <-serverErr:
+		if err != nil {
+			return fmt.Errorf("http server stopped: %w", err)
+		}
+		return nil
+	}
+}
