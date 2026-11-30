@@ -6,6 +6,7 @@ import (
 	"os/signal"
 	"restapi-watermark-remove/config"
 	"restapi-watermark-remove/internal/database"
+	"restapi-watermark-remove/internal/logger"
 	"restapi-watermark-remove/internal/server"
 	"syscall"
 	"time"
@@ -20,8 +21,13 @@ func Run(cfg *config.Config) error {
 	)
 	defer stop()
 
-	db, err := database.ParseConfig(cfg.Database.User, cfg.Database.Password, cfg.Database.Host, cfg.Database.Port, cfg.Database.DatabaseName)
+	customLog := logger.NewLogger(cfg.Log.Level)
+
+	db, err := database.ParseConfig(cfg.Database.User, cfg.Database.Password,
+		cfg.Database.Host, cfg.Database.Port,
+		cfg.Database.DatabaseName)
 	if err != nil {
+		customLog.ErrorContext(ctx, "failed to parse database config", "error", err)
 		return fmt.Errorf("error parsing database config: %s", err)
 	}
 
@@ -32,6 +38,7 @@ func Run(cfg *config.Config) error {
 
 	db, err = db.Run(ctx)
 	if err != nil {
+		customLog.ErrorContext(ctx, "failed to run database", "error", err)
 		return fmt.Errorf("error run database: %s", err)
 	}
 
@@ -58,6 +65,7 @@ func Run(cfg *config.Config) error {
 		defer cancel()
 
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
+			customLog.ErrorContext(shutdownCtx, "failed to shutdown http server", "error", err)
 			return fmt.Errorf("shutdown http server: %w", err)
 		}
 
@@ -65,6 +73,7 @@ func Run(cfg *config.Config) error {
 
 	case err := <-serverErr:
 		if err != nil {
+			customLog.Error("error in http server", "error", err)
 			return fmt.Errorf("http server stopped: %w", err)
 		}
 		return nil
