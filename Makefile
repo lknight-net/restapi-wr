@@ -24,6 +24,7 @@ stop:
 down:
 	$(COMPOSE) down
 
+
 # Перезапуск контейнеров
 restart:
 	$(COMPOSE) restart
@@ -34,7 +35,7 @@ logs:
 
 # Список контейнеров
 ps:
-	$(COMPOSE) ps
+	$(COMPOSE) ps -a
 
 # Удаление контейнеров и образов проекта
 clean:
@@ -55,3 +56,6 @@ migrate-down-all:
 # Текущая версия миграций
 migrate-version:
 	$(COMPOSE) run --rm migrate version
+
+migrate-force:
+	$(COMPOSE) run --rm migrate force 1

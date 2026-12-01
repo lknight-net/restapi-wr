@@ -44,6 +44,25 @@ func Run(cfg *config.Config) error {
 		return fmt.Errorf("error run database: %s", err)
 	}
 
+	//migrate, err := database.NewMigrator(cfg.Database.User, cfg.Database.Password,
+	//	cfg.Database.Host, cfg.Database.Port,
+	//	cfg.Database.DatabaseName)
+	//if err != nil {
+	//	customLog.ErrorContext(ctx, "failed to create migrator", "error", err)
+	//}
+	//
+	//err = migrate.Up()
+	//if err != nil {
+	//	customLog.ErrorContext(ctx, "failed to up migrations: ", err)
+	//}
+	//
+	//defer func(migrator *database.Migrator) {
+	//	err := migrate.Close()
+	//	if err != nil {
+	//		customLog.ErrorContext(ctx, "failed to close migrations", "error", err)
+	//	}
+	//}(migrate)
+
 	defer db.Close()
 
 	repos := repository.NewRepository(db.Pool, customLog)

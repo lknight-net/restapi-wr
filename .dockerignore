@@ -1,7 +1,6 @@
 .git
 .idea
 .env
-data/
 config/config.yaml
 *.log
 *.exe

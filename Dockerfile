@@ -27,6 +27,7 @@ RUN apk --no-cache add ca-certificates \
     && mkdir -p /app/data \
     && chown -R appuser:appuser /app
 
+COPY /data /app/data
 # Копируем бинарник из этапа сборки
 COPY --from=builder --chown=appuser:appuser /app/server ./server
 

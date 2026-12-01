@@ -4,7 +4,7 @@ services:
     container_name: watermark-app
     restart: unless-stopped
     volumes:
-      - storage:/app/data
+      - data:/app/data
       - ./config/config.yaml:/app/config/config.yaml:ro
     ports:
       - "${APP_PORT:-8080}:8080"
@@ -21,7 +21,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 5s
@@ -32,7 +32,7 @@ services:
     image: migrate/migrate:v4.18.3
     container_name: watermark-migrate
     volumes:
-      - ./migrations:/migrations:ro
+      - ./internal/database/migration:/migrations:ro
     entrypoint:
       - migrate
       - -path=/migrations
@@ -43,5 +43,5 @@ services:
         condition: service_healthy
 
 volumes:
-  storage:
+  data:
   postgres_data:
