@@ -34,7 +34,9 @@ type Config struct {
 		WriteTimeout time.Duration `yaml:"write_timeout"`
 	} `yaml:"http"`
 	JWT struct {
-		Secret string `yaml:"secret"`
+		Secret     string        `yaml:"secret"`
+		ExpAccess  time.Duration `yaml:"expAccess"`
+		ExpRefresh time.Duration `yaml:"expRefresh"`
 	} `yaml:"jwt"`
 	SHA256 struct {
 		Salt string `yaml:"salt"`

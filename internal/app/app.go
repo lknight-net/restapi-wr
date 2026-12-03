@@ -6,6 +6,7 @@ import (
 	"os/signal"
 	"restapi-watermark-remove/config"
 	"restapi-watermark-remove/internal/database"
+	"restapi-watermark-remove/internal/jwt"
 	"restapi-watermark-remove/internal/logger"
 	"restapi-watermark-remove/internal/repository"
 	"restapi-watermark-remove/internal/server"
@@ -24,6 +25,8 @@ func Run(cfg *config.Config) error {
 	defer stop()
 
 	customLog := logger.NewLogger(cfg.Log.Level)
+
+	customLog.Info("ИЗМЕНИТЬ В МИГРАЦИИ isEmailConfirmation НА false ПРИ РЕЛИЗЕ")
 
 	db, err := database.ParseConfig(cfg.Database.User, cfg.Database.Password,
 		cfg.Database.Host, cfg.Database.Port,
@@ -65,8 +68,10 @@ func Run(cfg *config.Config) error {
 
 	defer db.Close()
 
+	jwtManager := jwt.NewJWTManager(cfg.JWT.Secret, cfg.JWT.ExpAccess, cfg.JWT.ExpRefresh)
+
 	repos := repository.NewRepository(db.Pool, customLog)
-	srvc := service.NewService(repos, cfg.SHA256.Salt, customLog)
+	srvc := service.NewService(repos, cfg.SHA256.Salt, jwtManager, customLog)
 
 	rout := server.NewRouter(srvc, customLog)
 	httpServer := server.NewServer(cfg.Http.Port, rout)

@@ -15,19 +15,24 @@ func NewRouter(service *service.Service, log *slog.Logger) http.Handler {
 
 	rout := chi.NewRouter()
 
-	rout.Handle("/static/", http.StripPrefix(
+	rout.Mount("/static/", http.StripPrefix(
 		"/static/",
 		http.FileServer(http.Dir("./data/templates")),
 	))
 
 	rout.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		log.Info("REQUEST FOR /")
-		http.ServeFile(w, r, "./templates/register.html")
+		http.ServeFile(w, r, "./data/templates/register.html")
 
 	})
 
-	rout.Route("/auth", func(r chi.Router) {
-		r.Post("/signup", controllers.AuthController.SignUp)
+	rout.Route("/api", func(r chi.Router) {
+
+		r.Route("/auth", func(r chi.Router) {
+
+			r.Post("/signup", controllers.AuthController.SignUp)
+			r.Post("/login", controllers.AuthController.Login)
+		})
 
 	})
 
