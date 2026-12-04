@@ -69,6 +69,14 @@ func (m *Manager) parseToken(tokenString, expectedType string, skipExpiration bo
 		return nil, ErrClaimsToken
 	}
 
+	if claims.UserID < 1 {
+		return nil, ErrTokenInvalid
+	}
+
+	if claims.SessionUUID == "" {
+		return nil, ErrTokenInvalid
+	}
+
 	if claims.TokenType != expectedType {
 		return nil, ErrTokenInvalid
 	}

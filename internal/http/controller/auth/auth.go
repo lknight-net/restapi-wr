@@ -169,7 +169,7 @@ func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request) {
 	if authHeader == "" {
 		err := response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "user is not authorized"))
 		if err != nil {
-			a.log.ErrorContext(r.Context(), "error writing response", err)
+			a.log.ErrorContext(r.Context(), "error writing response", "error", err)
 			return
 		}
 		a.log.ErrorContext(r.Context(), "header auth is empty")
@@ -179,8 +179,7 @@ func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request) {
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 		err := response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "user is not authorized"))
 		if err != nil {
-			a.log.ErrorContext(r.Context(), "error writing response", err)
-			return
+			a.log.ErrorContext(r.Context(), "error writing response", "error", err)
 		}
 		a.log.ErrorContext(r.Context(), "header auth is empty")
 		return
@@ -188,12 +187,12 @@ func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request) {
 
 	accessToken, refreshToken, err := a.UserService.Refresh(r.Context(), parts[1])
 	if err != nil {
-		err := response.WriteError(w, http.StatusBadRequest, response.NewDataErrorResponse(response.ErrorUnknown, err.Error()))
+		err = response.WriteError(w, http.StatusBadRequest, response.NewDataErrorResponse(response.ErrorUnknown, err.Error()))
 		if err != nil {
-			a.log.ErrorContext(r.Context(), "error writing response", err)
+			a.log.ErrorContext(r.Context(), "error writing response", "error", err)
 			return
 		}
-		a.log.ErrorContext(r.Context(), "failed refresh tokens", err)
+		a.log.ErrorContext(r.Context(), "failed refresh tokens", "error", err)
 		return
 	}
 

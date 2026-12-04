@@ -36,8 +36,8 @@ func Auth(manager *jwt.Manager, log *slog.Logger) func(http.Handler) http.Handle
 			}
 			claims, err := manager.ParseAccessToken(parts[1])
 			if err != nil {
-				err = response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "invalid access token"))
-				if err != nil {
+				writeErr := response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "invalid access token"))
+				if writeErr != nil {
 					log.ErrorContext(r.Context(), "error writing response", err)
 					return
 				}
