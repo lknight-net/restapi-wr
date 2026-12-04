@@ -2,7 +2,7 @@ package controller
 
 import (
 	"log/slog"
-	"restapi-watermark-remove/internal/controller/auth"
+	"restapi-watermark-remove/internal/http/controller/auth"
 	"restapi-watermark-remove/internal/service"
 )
 

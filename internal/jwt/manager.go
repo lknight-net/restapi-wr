@@ -23,22 +23,35 @@ func NewJWTManager(secret string, expAccess, expRefresh time.Duration) *Manager 
 }
 
 func (m *Manager) ParseAccessToken(token string) (*Claims, error) {
-	return m.parseToken(token, AccessTokenType)
+	return m.parseToken(token, AccessTokenType, false)
+}
+
+func (m *Manager) ParseAccessTokenForRefresh(token string) (*Claims, error) {
+	return m.parseToken(token, AccessTokenType, true)
 }
 
 func (m *Manager) ParseRefreshToken(token string) (*Claims, error) {
-	return m.parseToken(token, RefreshTokenType)
+	return m.parseToken(token, RefreshTokenType, false)
 }
 
-func (m *Manager) parseToken(tokenString, expectedType string) (*Claims, error) {
+func (m *Manager) parseToken(tokenString, expectedType string, skipExpiration bool) (*Claims, error) {
+	options := []jwt.ParserOption{
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+	}
+
+	if skipExpiration {
+		options = append(options, jwt.WithoutClaimsValidation())
+	} else {
+		options = append(options, jwt.WithExpirationRequired())
+	}
+
 	parsedToken, err := jwt.ParseWithClaims(
 		tokenString,
 		&Claims{},
 		func(token *jwt.Token) (any, error) {
 			return m.secret, nil
 		},
-		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
-		jwt.WithExpirationRequired(),
+		options...,
 	)
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {

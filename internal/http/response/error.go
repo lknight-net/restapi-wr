@@ -1,4 +1,4 @@
-package httpresponse
+package response
 
 import (
 	"encoding/json/v2"
@@ -8,8 +8,9 @@ import (
 const (
 	ErrorEmailAlreadyExist = "01"
 
-	ErrorValidation = "08"
-	ErrorUnknown    = "09"
+	ErrorUnauthorized = "07"
+	ErrorValidation   = "08"
+	ErrorUnknown      = "09"
 )
 
 type DataErrorResponse struct {

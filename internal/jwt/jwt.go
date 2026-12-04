@@ -1,6 +1,10 @@
 package jwt
 
-import "github.com/golang-jwt/jwt/v5"
+import (
+	"context"
+
+	"github.com/golang-jwt/jwt/v5"
+)
 
 type Claims struct {
 	UserID      int
@@ -13,3 +17,8 @@ const (
 	AccessTokenType  = "access"
 	RefreshTokenType = "refresh"
 )
+
+func GetClaims(ctx context.Context) (*Claims, bool) {
+	claims, ok := ctx.Value("jwt_claims").(*Claims)
+	return claims, ok
+}

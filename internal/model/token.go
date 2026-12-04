@@ -11,6 +11,13 @@ type AccessToken struct {
 	ExpiredAt   time.Time
 }
 
+type State string
+
+const (
+	RefreshTokenStateOn  = "on"
+	RefreshTokenStateOff = "off"
+)
+
 type RefreshToken struct {
 	ID          int
 	UserID      int
@@ -18,4 +25,5 @@ type RefreshToken struct {
 	SessionUUID string
 	IssuedAt    time.Time
 	ExpiredAt   time.Time
+	State       State
 }

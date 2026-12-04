@@ -1,4 +1,4 @@
-package httprequest
+package request
 
 type SignUpRequest struct {
 	Username        string `json:"username"`

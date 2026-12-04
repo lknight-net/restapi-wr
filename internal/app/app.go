@@ -73,7 +73,8 @@ func Run(cfg *config.Config) error {
 	repos := repository.NewRepository(db.Pool, customLog)
 	srvc := service.NewService(repos, cfg.SHA256.Salt, jwtManager, customLog)
 
-	rout := server.NewRouter(srvc, customLog)
+	rout := server.NewRouter(srvc, jwtManager, customLog)
+
 	httpServer := server.NewServer(cfg.Http.Port, rout)
 	httpServer.SetIdleTimeout(cfg.Http.IdleTimeout)
 	httpServer.SetReadTimeout(cfg.Http.ReadTimeout)

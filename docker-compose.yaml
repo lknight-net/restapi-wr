@@ -16,6 +16,8 @@ services:
     image: postgres:18
     container_name: watermark-postgres
     restart: unless-stopped
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
