@@ -65,7 +65,7 @@ func NewRouter(service *service.Service, jwtManager *jwt.Manager, log *slog.Logg
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/signup", controllers.AuthController.SignUp)
 			r.Post("/login", controllers.AuthController.Login)
-			r.Get("/refresh", controllers.AuthController.Refresh)
+			r.Post("/refresh", controllers.AuthController.Refresh)
 		})
 
 		r.Group(func(r chi.Router) {

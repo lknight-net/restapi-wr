@@ -78,7 +78,8 @@ func (u *User) Refresh(ctx context.Context, accessToken string) (string, string,
 	//todo: изменить все на транзакцию
 	err = u.TokenRepository.UpdateActualRefreshTokenState(ctx, claims.UserID)
 	if err != nil && !errors.Is(err, tokenErrorRepos.ErrTokenNotFound) {
-		u.log.ErrorContext(ctx, "failed to update actual refresh token")
+		u.log.ErrorContext(ctx, "failed to update actual refresh token", "error", err)
+		return "", "", fmt.Errorf("failed to update actual refresh token: %w", err)
 	}
 
 	id, err := u.TokenRepository.CreateRefreshToken(ctx, createRefreshToken)
@@ -159,7 +160,8 @@ func (u *User) LoginUser(ctx context.Context, username, email, password string) 
 	//todo: изменить все на транзакцию
 	err = u.TokenRepository.UpdateActualRefreshTokenState(ctx, userGet.ID)
 	if err != nil && !errors.Is(err, tokenErrorRepos.ErrTokenNotFound) {
-		u.log.ErrorContext(ctx, "failed to update actual refresh token")
+		u.log.ErrorContext(ctx, "failed to update actual refresh token", "error", err)
+		return "", "", fmt.Errorf("failed to update actual refresh token: %w", err)
 	}
 
 	id, err := u.TokenRepository.CreateRefreshToken(ctx, createRefreshToken)

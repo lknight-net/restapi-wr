@@ -166,7 +166,15 @@ func (a *Auth) Login(w http.ResponseWriter, r *http.Request) {
 
 func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request) {
 	authHeader := r.Header.Get("Authorization")
-
+	if authHeader == "" {
+		err := response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "user is not authorized"))
+		if err != nil {
+			a.log.ErrorContext(r.Context(), "error writing response", err)
+			return
+		}
+		a.log.ErrorContext(r.Context(), "header auth is empty")
+		return
+	}
 	parts := strings.Fields(authHeader)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 		err := response.WriteError(w, http.StatusUnauthorized, response.NewDataErrorResponse(response.ErrorUnauthorized, "user is not authorized"))
@@ -174,6 +182,8 @@ func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request) {
 			a.log.ErrorContext(r.Context(), "error writing response", err)
 			return
 		}
+		a.log.ErrorContext(r.Context(), "header auth is empty")
+		return
 	}
 
 	accessToken, refreshToken, err := a.UserService.Refresh(r.Context(), parts[1])

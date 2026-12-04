@@ -26,6 +26,7 @@ func (u *User) GetUserByEmailAndPassword(ctx context.Context, email string, pass
 			return nil, ErrUserNotFound
 		}
 		u.log.ErrorContext(ctx, "failed to get email user", "error", err)
+		return nil, err
 	}
 	return &user, nil
 }
@@ -41,6 +42,7 @@ func (u *User) GetUserByUsernameAndPassword(ctx context.Context, username string
 			return nil, ErrUserNotFound
 		}
 		u.log.ErrorContext(ctx, "failed to get username user", "error", err)
+		return nil, err
 	}
 	return &user, nil
 }
@@ -52,6 +54,7 @@ func (u *User) CreateUser(ctx context.Context, user *model.User) (int, error) {
 	err := u.pool.QueryRow(ctx, query, user.Name, user.Password, user.Email, user.CreatedAt).Scan(&userID)
 	if err != nil {
 		u.log.ErrorContext(ctx, "failed to create user", "error", err)
+		return 0, err
 	}
 
 	return userID, nil

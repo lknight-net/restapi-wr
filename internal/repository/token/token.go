@@ -46,6 +46,7 @@ func (t *Token) GetRefreshTokenBySessionUUIDAndUserID(ctx context.Context, userI
 			return nil, ErrTokenNotFound
 		}
 		t.log.ErrorContext(ctx, "failed to get refresh token", "error", err)
+		return nil, err
 	}
 	return &token, nil
 }
