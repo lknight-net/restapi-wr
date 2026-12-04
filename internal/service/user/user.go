@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"restapi-watermark-remove/internal/jwt"
 	"restapi-watermark-remove/internal/model"
+	tokenErrorRepos "restapi-watermark-remove/internal/repository/token"
 	userErrorRepos "restapi-watermark-remove/internal/repository/user"
 	"time"
 
@@ -23,6 +24,7 @@ type UserRepository interface {
 type TokenRepository interface {
 	CreateRefreshToken(ctx context.Context, refreshToken *model.RefreshToken) (int, error)
 	GetRefreshTokenBySessionUUIDAndUserID(ctx context.Context, userID int, sessionUUID string) (*model.RefreshToken, error)
+	UpdateActualRefreshTokenState(ctx context.Context, userID int) error
 }
 
 type User struct {
@@ -71,6 +73,12 @@ func (u *User) Refresh(ctx context.Context, accessToken string) (string, string,
 		IssuedAt:    iot,
 		ExpiredAt:   iot.Add(u.jwtManager.RefreshExpiredAt),
 		State:       model.RefreshTokenStateOn,
+	}
+
+	//todo: изменить все на транзакцию
+	err = u.TokenRepository.UpdateActualRefreshTokenState(ctx, claims.UserID)
+	if err != nil && !errors.Is(err, tokenErrorRepos.ErrTokenNotFound) {
+		u.log.ErrorContext(ctx, "failed to update actual refresh token")
 	}
 
 	id, err := u.TokenRepository.CreateRefreshToken(ctx, createRefreshToken)
@@ -147,10 +155,12 @@ func (u *User) LoginUser(ctx context.Context, username, email, password string) 
 		ExpiredAt:   iot.Add(u.jwtManager.RefreshExpiredAt),
 		State:       model.RefreshTokenStateOn,
 	}
-	/*
 
-		todo: добавить логику обновления старых токенов с on на off. ONLY ONE MUST HAVE STATE = ON
-	*/
+	//todo: изменить все на транзакцию
+	err = u.TokenRepository.UpdateActualRefreshTokenState(ctx, userGet.ID)
+	if err != nil && !errors.Is(err, tokenErrorRepos.ErrTokenNotFound) {
+		u.log.ErrorContext(ctx, "failed to update actual refresh token")
+	}
 
 	id, err := u.TokenRepository.CreateRefreshToken(ctx, createRefreshToken)
 	if err != nil {

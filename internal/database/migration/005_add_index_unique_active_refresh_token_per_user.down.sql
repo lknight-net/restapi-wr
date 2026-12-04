@@ -1,0 +1,1 @@
+drop index if exists unique_active_refresh_token_per_user;
